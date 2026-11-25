@@ -9,20 +9,22 @@ Beginning with outputs from dada2 (ASV and sample read table) and blastn (custom
 
 Previous processing steps are in `2025-sample-sequencing-run.Rmd`
 
-```{r}
+```{r, JM filter out Pp25-09 (e05556) and Pp25-10 (e05557)}
 library(tidyverse)
 
 # metadata
-meta <- read_csv("../data/Metadata_extraction_db_format.csv")
+meta <- read_csv("C:/Users/jlmusbach/Documents/HAPO data analysis/HAPO eDNA/Rmd/data/Metadata_extraction_db_format.csv") %>%
+  #filter(!extraction_ID %in% c("e05556", "e05557"))
 ```
 
 
-
-```{r read-in-data-outputs-from-dada2}
+```{r read-in-data-outputs-from-dada2, JM filter out Pp25-09 (e05556) and Pp25-10 (e05557)}
 sample_df <- read_csv("csv_outputs/hapo_20260413_sampleTable.csv") %>%
-  dplyr::rename(sample = `...1`)
+  dplyr::rename(sample = `...1`) %>%
+  filter(!sample %in% c("e05556-1", "e05556-2", "e05556-3", "e05557-1", "e05557-2", "e05557-3"))
 
 ```
+
 
 ## Sample info
 
@@ -373,7 +375,7 @@ edna_min_depth %>%
   unique() %>%
   group_by(haplo) %>%
   tally() %>%
-  mutate(freq = n/20) %>% # change this to be based on number of sampling locations -- not the sum 
+  mutate(freq = n/19) %>% # change this to be based on number of sampling locations -- not the sum 
   ggplot(aes(x = reorder(haplo, -freq), y = freq, fill = reorder(haplo, -freq))) +
   geom_bar(stat = "identity") +
   theme_bw() +
@@ -389,10 +391,14 @@ edna_min_depth %>%
     title = "2025 eDNA samples, 20% read depth filter"
   ) +
   scale_fill_manual(values = pal21, na.value = "grey90") +
-  scale_y_continuous(expand = c(0,0))
+  scale_y_continuous(breaks = seq(0, 0.7, by = 0.1))
+  
+  
+  #scale_y_continuous(expand = c(0,0))
   
 
 ggsave("pdf_outputs/2025_samples_overall_freq_occur_20perc.png", width = 7, height = 4.5)
+
 ```
 
 
