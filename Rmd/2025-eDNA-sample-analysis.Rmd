@@ -13,8 +13,8 @@ Previous processing steps are in `2025-sample-sequencing-run.Rmd`
 library(tidyverse)
 
 # metadata
-meta <- read_csv("C:/Users/jlmusbach/Documents/HAPO data analysis/HAPO eDNA/Rmd/data/Metadata_extraction_db_format.csv") %>%
-  #filter(!extraction_ID %in% c("e05556", "e05557"))
+meta <- read_csv("C:/Users/jlmusbach/Documents/HAPO data analysis/HAPO eDNA/Rmd/data/2025_Metadata_extraction_db_format.csv") %>%
+  filter(!extraction_ID %in% c("e05556", "e05557"))
 ```
 
 
