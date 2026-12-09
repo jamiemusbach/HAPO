@@ -11,6 +11,7 @@ Previous processing steps are in `2025-sample-sequencing-run.Rmd`
 
 ```{r, JM filter out Pp25-09 (e05556) and Pp25-10 (e05557)}
 library(tidyverse)
+library(pals)
 
 # metadata
 meta <- read_csv("C:/Users/jlmusbach/Documents/HAPO data analysis/HAPO eDNA/Rmd/data/2025_Metadata_extraction_db_format.csv") %>%
@@ -380,24 +381,49 @@ edna_min_depth %>%
   geom_bar(stat = "identity") +
   theme_bw() +
   theme(
-    axis.title.y = element_text(margin = margin(r = 5)),
-    axis.title.x = element_text(margin = margin(t = 5)),
-    legend.position = "bottom"
+    axis.title.y = element_text(margin = margin(r = 10)),
+    axis.title.x = element_text(margin = margin(t = 10)),
+    legend.position = "bottom",
+    axis.text.x = element_text(size = 15),
+    axis.text.y = element_text(size = 15),
+    axis.title = element_text(size = 26)
   ) +
   labs(
-    x = "eDNA haplotypes",
-    y = "frequency",
+    x = "Control Region Haplotypes",
+    y = "Frequency",
     fill = "eDNA haplotypes",
-    title = "2025 eDNA samples, 20% read depth filter"
+    title = ""
   ) +
-  scale_fill_manual(values = pal21, na.value = "grey90") +
-  scale_y_continuous(breaks = seq(0, 0.7, by = 0.1))
+  #scale_fill_manual(values = pal21, na.value = "grey90") +
+  scale_y_continuous(breaks = seq(0, 0.7, by = 0.05)) +
+  #scale_fill_manual(values = pal21, na.value = "grey90") +
+  scale_y_continuous(limits = c(0, 0.7), expand = c(0,0)) +
+  scale_fill_manual(values = c("CR01" = "#325A9B",
+                        "CR05" = "#5A5156", 
+                        "CR06" = "#85660D", 
+                        "CR11" = "#F6222E", 
+                        "CR18" = "#FE00FA",
+                        "CR52" = "#16FF32",
+                        "NA" = "#E4E1E3",
+                        "CR13" = "#B00068",
+                        "CR21"= "#1CFFCE",
+                        "CR22" = "#90AD1C",
+                        "CR24" = "#2ED9FF",
+                        "CR54" = "#DEA0FD",
+                        "ASV5" = "#AA0DFE",
+                        "ASV12" = "#F8A19F",
+                        "ASV56" = "#FEAF16",
+                        "ASV65" = "#C4451C"
+                        )) +
+scale_x_discrete(labels = c("ASV5" = "CRW",
+      "ASV12" = "CRX",
+      "ASV56" = "CRY",
+      "ASV65" = "CRZ"
+    ))
   
-  
-  #scale_y_continuous(expand = c(0,0))
   
 
-ggsave("pdf_outputs/2025_samples_overall_freq_occur_20perc.png", width = 7, height = 4.5)
+ggsave("pdf_outputs/2025_samples_overall_freq_occur_20perc_2.png", width = 14, height = 9)
 
 ```
 

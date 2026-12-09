@@ -22,6 +22,7 @@ MiSeq run on 2026-05-22 using a 2x300 cycle kit.
 ```{r load-libraries}
 library(dada2)
 library(tidyverse)
+library(pals)
 
 ```
 
@@ -324,7 +325,7 @@ blastn -db hapo_CR -query /home/dbaetscher/workdir/blast/HAPO_eDNA/hapo_20260522
 ```
 
 ```{r read-in-blastn-output}
-asv_ids <- read_tsv("../data/blast_outputs/tissue_CR_results.txt", col_names = c("ASV", "CR", "perc_id", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "ssend", "evalue", "bitscore")) %>%
+asv_ids <- read_tsv("C:/Users/jlmusbach/Documents/HAPO data analysis/HAPO eDNA/Rmd/data/blast_outputs/tissue_CR_results.txt", col_names = c("ASV", "CR", "perc_id", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "ssend", "evalue", "bitscore")) %>%
   unique()
 
 asv_ids
@@ -441,32 +442,76 @@ There are size samples for which the dominant ASV matched two control region hap
 
 
 ```{r}
+#JM removing samples that Kim already assigned haplotype to
+#First I need to keep the ASV number in the CR... okay kept the ASV but must've overwritten the CR assignments 
+#asv_assignments <- asv_assignments %>%
+  mutate(new_CR_names = case_when(
+    ASV == "ASV6" ~ ASV,
+    ASV == "ASV8" ~ ASV,
+    ASV == "ASV9" ~ ASV,
+    ASV == "ASV11" ~ ASV,
+    TRUE ~ NA # fallback if neither is met
+  ))
+ 
+#now rename the ASVs to a new hap
+#asv_assignments <- asv_assignments %>%
+  mutate(new_CR_Names = case_match(new_CR_names, "ASV6" ~ "New CR", 
+                         "ASV8" ~ "New CR",
+                         "ASV9" ~ "New CR",
+                         "ASV11" ~ "New CR",
+                         .default = CR))
+ 
+
+# add location information for those tissue samples but first exclude the ones you don't need
+  exclude_samples <- c("2011006", "2005101", "2008150")
+ 
+
+
+
 # add location information for those tissue samples
-loc_info <- readxl::read_xlsx("../data/HAPO tissue locations.xlsx", sheet = "Sheet2") 
+loc_info <- readxl::read_xlsx("C:/Users/jlmusbach/Documents/HAPO data analysis/HAPO eDNA/Rmd/data/HAPO tissue locations.xlsx", sheet = "Sheet2") 
 asv_prop_df %>%
   filter(prop_reads > 0.75) %>%
   filter(!str_detect(sample, "-2")) %>%
+  filter(!sample %in% exclude_samples) %>%
   left_join(., cr_hits) %>%
   select(-evalue, -bitscore) %>%
   unique() %>%
   left_join(., loc_info, by = c("sample" = "ID")) %>%
   ggplot() +
-  geom_tile(aes(x = sample, y = CR, fill = CR)) +
+  geom_tile(aes(x = sample, y = CR, fill = CR, width = 0.9, height = 0.9)) +
   facet_grid(cols = vars(`General location to match Parsons 2025`), scales = "free", space = "free") +
   theme_bw() +
   theme(
     #legend.position = "none",
-    axis.text.x = element_text(angle = 90, size = 6),
     legend.position = "none",
-    strip.text = element_text(size = 6)
+    strip.text = element_text(size = 6),
+    axis.text.x = element_blank(),
+    axis.text.y = element_text(size = 15),
+    axis.title = element_text(size = 26),
+    strip.text.x = element_text(size = 15),
+    axis.title.y = element_text(margin = margin(r = 10)),
+    axis.title.x = element_text(margin = margin(t = 10))
   ) +
   #scale_y_continuous(expand = c(0,0)) +
   labs(
-    title = "tissue samples, 100% matches to control region haplotypes",
+    title = "",
     x = "sample"
+  ) + scale_fill_manual(values = c("CR01" = "#325A9B",
+                        "CR05" = "#B10DA1", 
+                        "CR06" = "#85660D", 
+                        "CR11" = "#F6222E", 
+                        "CR18" = "#FBE426",
+                        "CR52" = "#16FF32",
+                        "NA" = "#E4E1E3"
+                        )) +
+  scale_y_discrete(labels = function(CR) ifelse(is.na(CR), "New CRs", CR)) +
+  labs(
+    x = "Sample",
+    y = "Control Region Haplotypes"
   )
 
-ggsave("pdf_outputs/tisue_samples_location_haps.png", width = 8, height = 5)
+ggsave("pdf_outputs/tisue_samples_location_haps_2.png", width = 18, height = 8)
 ```
 
 
